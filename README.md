@@ -195,3 +195,12 @@ docs/SUBMISSION.md    submission draft
   kept per day in the browser.
 - **Building interiors** — each panel shows a room scene by building
   kind, neighbours in the district, and live on-chain activity.
+
+### Adena network (Onyx testnet)
+Click **Connect Adena** — the site asks Adena to add/switch to
+Onyx Testnet (`onyx-1`) automatically; approve the prompts.
+If Adena stays on Mainnet: open Adena > menu (☰) > Settings >
+Network > add/select **Onyx Testnet**, chain ID `onyx-1`,
+RPC `https://rpc.onyx.testnets.gno.land:443`, then reconnect.
+The globe icon only shows site-connection status.
+Actions use free test GNOT only.

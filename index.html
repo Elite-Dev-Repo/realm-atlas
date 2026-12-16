@@ -607,13 +607,30 @@ let wallet=null;
 const toastEl=document.getElementById("toast");let toastTimer=null;
 function toast(msg,ms=4200){toastEl.textContent=msg;toastEl.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),ms)}
+const ONYX={chainId:"onyx-1",chainName:"Onyx Testnet",rpcUrl:RPC+":443"};
+async function ensureOnyx(){
+  const cur=await window.adena.GetNetwork().catch(()=>null);
+  if(cur&&cur.data&&cur.data.chainId===ONYX.chainId)return true;
+  toast("Switching Adena to Onyx testnet — approve in Adena…",9000);
+  let sw=await window.adena.SwitchNetwork(ONYX.chainId)
+    .catch(e=>({status:"failure",message:String(e)}));
+  if(!sw||sw.status!=="success"){
+    const add=await window.adena.AddNetwork(ONYX)
+      .catch(e=>({status:"failure",message:String(e)}));
+    if(add&&(add.status==="success"||add.type==="NETWORK_ALREADY_EXISTS"))
+      sw=await window.adena.SwitchNetwork(ONYX.chainId)
+        .catch(e=>({status:"failure",message:String(e)}));
+  }
+  const after=await window.adena.GetNetwork().catch(()=>null);
+  if(after&&after.data&&after.data.chainId===ONYX.chainId)return true;
+  toast("Adena is not on Onyx. Open Adena > menu (☰) > Settings > Network > add/select Onyx Testnet (chain onyx-1, RPC https://rpc.onyx.testnets.gno.land:443), then click Connect again. The globe icon does not switch networks.",14000);
+  return false;
+}
 async function connectWallet(){
   if(!window.adena){toast("Adena wallet not found — install it from adena.app, then reload.");window.open("https://adena.app","_blank","noopener");return null}
   try{
     await window.adena.AddEstablish("Realm Atlas");
-    try{await window.adena.SwitchNetwork({chainId:"onyx-1"})}catch(e){
-      try{await window.adena.AddNetwork({chainId:"onyx-1",chainName:"Onyx Testnet",rpcUrl:RPC+":443",indexerUrl:"",gnowebUrl:"https://onyx.testnets.gno.land"});
-          await window.adena.SwitchNetwork({chainId:"onyx-1"})}catch(e2){}}
+    if(!await ensureOnyx()){wallet=null;return null}
     const acc=await window.adena.GetAccount();
     wallet=(acc&&acc.data&&acc.data.address)||null;
     if(wallet){document.getElementById("connect").textContent=wallet.slice(0,9)+"…"+wallet.slice(-4);
@@ -625,6 +642,7 @@ document.getElementById("connect").onclick=connectWallet;
 async function callRealm(func,args,send=""){
   if(!wallet)await connectWallet();
   if(!wallet)return null;
+  if(!await ensureOnyx())return null;
   toast("Approve "+func+" in Adena…",9000);
   const res=await window.adena.DoContract({
     messages:[{type:"/vm.m_call",value:{caller:wallet,send:send,pkg_path:ATLAS,func:func,args:args}}],
