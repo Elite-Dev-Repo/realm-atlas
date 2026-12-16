@@ -7,7 +7,7 @@ biome, colours and props are generated deterministically from the realm
 path, so the same realm always builds the same house.
 
 - **Live realm (Onyx testnet):**
-  https://onyx.testnets.gno.land/r/g1yfw3upppgepahra50lkyrtthc95t0rvpwutmd5/atlasmap2
+  https://onyx.testnets.gno.land/r/g1yfw3upppgepahra50lkyrtthc95t0rvpwutmd5/atlasmap3
 - **Interactive map (primary visual):** https://realm-atlas.vercel.app
   PixiJS tile-town map — pan, zoom, search, day/night, minimap;
   click a building to open its realm. (Goes live with the first
@@ -99,7 +99,7 @@ Test vector — all implementations agree on:
 - `Render("search/TERM")` — chart a course to matching realms.
 
 On gno.land these are reached with the usual render-path suffix, e.g.
-`…/atlasmap2:region/3/2`, `…/atlasmap2:search/counter`.
+`…/atlasmap3:region/3/2`, `…/atlasmap3:search/counter`.
 
 Anyone can take part:
 
