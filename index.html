@@ -50,6 +50,37 @@
   #loading{position:fixed;inset:0;z-index:20;background:#17455c;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;transition:opacity .5s}
   #loading.done{opacity:0;pointer-events:none} #loading .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:var(--accent);animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
+
+  #walletbar{position:fixed;top:14px;right:74px;z-index:6;display:flex;gap:8px;align-items:center}
+  .widebtn{height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--accent);color:#2a1e05;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .widebtn.ghost{background:var(--panel);color:var(--ink)}
+  #quest{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:5;padding:12px 14px;width:218px}
+  #quest h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+  #quest p{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--dim)}
+  #questbar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:8px 0}
+  #questfill{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .4s}
+  #quest button{width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-weight:700;cursor:pointer}
+  #quest button:disabled{opacity:.45;cursor:default}
+  #feed{position:fixed;left:14px;bottom:196px;z-index:5;padding:10px 12px;width:300px;max-width:calc(100vw - 28px)}
+  #feed h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+  #feedlist{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.5;color:var(--ink)}
+  #feedlist li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #feedlist .when{color:var(--dim);font-size:10.5px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);z-index:30;padding:12px 18px;border-radius:999px;background:rgba(10,24,16,.94);border:1px solid var(--line);font-size:13px;transition:transform .35s;max-width:92vw;text-align:center}
+  #toast.show{transform:translate(-50%,0)}
+  #interior{height:104px;border-radius:12px;margin:12px 0;position:relative;overflow:hidden;background:linear-gradient(180deg,#f6e3c2 0 62%,#b08954 62% 100%);color:#4a3520}
+  #interior .win{position:absolute;top:14px;width:34px;height:42px;background:#bfe3f2;border:3px solid #6b4a2f;border-radius:4px}
+  #interior .desk{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#6b4a2f;color:#ffe9a8;padding:7px 14px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap}
+  #interior .rug{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:150px;height:18px;border-radius:50%;background:rgba(181,73,58,.55)}
+  #interior .lampdot{position:absolute;top:10px;right:18px;width:16px;height:16px;border-radius:50%;background:#ffd98a;box-shadow:0 0 22px 8px rgba(255,217,138,.8)}
+  .panelbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .panelbtns button{padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-weight:700;font-size:12.5px;cursor:pointer}
+  .panelbtns button:hover{background:rgba(255,217,138,.22)}
+  #neighbours{font-size:12px;color:var(--dim);line-height:1.55;margin-top:10px}
+  #neighbours b{color:var(--ink)}
+  #walkhint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:5;padding:8px 16px;border-radius:999px;font-size:12px;color:var(--dim)}
+  #walkhint b{color:var(--accent)}
+  @media(max-width:760px){#quest,#feed,#walkhint{display:none}#walletbar{top:70px;right:14px}}
   @media(max-width:760px){#title{display:none}#legend{display:none}#minimapwrap{display:none}#searchwrap{top:10px}}
 </style>
 </head>
@@ -82,9 +113,30 @@
 
 <section id="panel" class="card">
   <button id="closepanel" aria-label="Close">×</button>
-  <h2 id="pname"></h2><div class="path" id="ppath"></div><dl id="pmeta"></dl>
+  <h2 id="pname"></h2><div class="path" id="ppath"></div>
+  <div id="interior"><div class="win" style="left:18px"></div><div class="win" style="right:52px"></div><div class="lampdot"></div><div class="rug"></div><div class="desk" id="idesk"></div></div>
+  <dl id="pmeta"></dl><div id="neighbours"></div>
   <a id="openrealm" target="_blank" rel="noopener">Open realm ↗</a>
+  <div class="panelbtns">
+    <button id="flagbtn">Plant flag</button><button id="heartbtn">Heartbeat</button>
+    <button id="tipbtn">Tip 0.1 GNOT</button><button id="walkto">Walk here</button>
+  </div>
 </section>
+
+<div id="walletbar">
+  <button class="widebtn" id="connect">Connect Adena</button>
+  <button class="widebtn ghost" id="walkbtn">Walk: WASD</button>
+</div>
+<aside id="quest" class="card">
+  <h3>Daily quest</h3>
+  <p>Visit <b>5 districts</b> and plant <b>1 flag</b>. Finish to stamp today on-chain.</p>
+  <div id="questtext">Districts 0/5 · Flag 0/1</div>
+  <div id="questbar"><div id="questfill"></div></div>
+  <button id="questclaim" disabled>Complete quest on-chain</button>
+</aside>
+<aside id="feed" class="card"><h3>Live from the chain</h3><ul id="feedlist"><li>Reading atlasmap3…</li></ul></aside>
+<div id="walkhint" class="card"><b>WASD / arrows</b> walk · <b>E</b> enter building · <b>F</b> plant flag · drag to look around</div>
+<div id="toast"></div>
 <div id="tooltip"></div>
 
 <script src="pixi.min.js"></script>
@@ -432,6 +484,11 @@ function select(p,flyThere=true){
      <dt>Building</dt><dd>${p.kind}</dd><dt>Biome</dt><dd>${BIOMES[p.biome]}</dd>
      <dt>Namespace</dt><dd>${p.owner}</dd>`;
   document.getElementById("openrealm").href=p.url;
+  const rooms={castle:"Throne room · realm registry",tower:"Lookout tower · activity beacon",shop:"Market stall · open for visitors",cottage:"Cosy cottage · small realm, warm hearth",house:"Town house · neighbours nearby"};
+  document.getElementById("idesk").textContent=rooms[p.kind]||rooms.house;
+  const nb=p.district.items.filter(x=>x!==p).slice(0,5);
+  document.getElementById("neighbours").innerHTML="<b>Neighbours:</b> "+(nb.length?nb.map(x=>x.name).join(" · "):"none yet")+'<br><span id="chaininfo">Reading on-chain activity…</span>';
+  chainInfo(p); questVisit(p.district);
   panel.classList.add("open");
   history.replaceState(null,"","#realm="+encodeURIComponent(p.rel));
   if(flyThere)flyTo(p.bx,p.by,Math.max(cam.scale,0.72),700);
@@ -524,10 +581,8 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="n"||e.key==="N")setNight(!night);
   else if(e.key==="+"||e.key==="=")flyTo(cam.x,cam.y,cam.scale*1.4,350);
   else if(e.key==="-")flyTo(cam.x,cam.y,cam.scale/1.4,350);
-  else if(e.key==="ArrowLeft")flyTo(cam.x-step,cam.y,cam.scale,300);
-  else if(e.key==="ArrowRight")flyTo(cam.x+step,cam.y,cam.scale,300);
-  else if(e.key==="ArrowUp")flyTo(cam.x,cam.y-step,cam.scale,300);
-  else if(e.key==="ArrowDown")flyTo(cam.x,cam.y+step,cam.scale,300);
+  else if(e.key==="e"||e.key==="E"){const p=nearestBuilding();if(p)select(p,false)}
+  else if(e.key==="f"||e.key==="F"){const p=selected||nearestBuilding();if(p)plantFlag(p)}
   else if(e.key==="Enter"&&selected)window.open(selected.url,"_blank","noopener");
   else if(e.key==="Escape"){q.value="";runSearch();select(null,false)}
 });
@@ -542,6 +597,148 @@ app.ticker.add(()=>{
     cam.x=fly.x0+(fly.x1-fly.x0)*e;cam.y=fly.y0+(fly.y1-fly.y0)*e;
     cam.scale=fly.s0+(fly.s1-fly.s0)*e;if(t>=1)fly=null;applyCam()}
   if(!reduced&&frame%2===0){water.tilePosition.x+=0.35;water.tilePosition.y+=0.12}
+});
+
+
+/* ---------- wallet, chain, avatar, quest ---------- */
+const ATLAS="gno.land/r/g1yfw3upppgepahra50lkyrtthc95t0rvpwutmd5/atlasmap3";
+const RPC="https://rpc.onyx.testnets.gno.land";
+let wallet=null;
+const toastEl=document.getElementById("toast");let toastTimer=null;
+function toast(msg,ms=4200){toastEl.textContent=msg;toastEl.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove("show"),ms)}
+async function connectWallet(){
+  if(!window.adena){toast("Adena wallet not found — install it from adena.app, then reload.");window.open("https://adena.app","_blank","noopener");return null}
+  try{
+    await window.adena.AddEstablish("Realm Atlas");
+    try{await window.adena.SwitchNetwork({chainId:"onyx-1"})}catch(e){
+      try{await window.adena.AddNetwork({chainId:"onyx-1",chainName:"Onyx Testnet",rpcUrl:RPC+":443",indexerUrl:"",gnowebUrl:"https://onyx.testnets.gno.land"});
+          await window.adena.SwitchNetwork({chainId:"onyx-1"})}catch(e2){}}
+    const acc=await window.adena.GetAccount();
+    wallet=(acc&&acc.data&&acc.data.address)||null;
+    if(wallet){document.getElementById("connect").textContent=wallet.slice(0,9)+"…"+wallet.slice(-4);
+      toast("Connected "+wallet+" on Onyx testnet")}
+    return wallet;
+  }catch(e){toast("Wallet connect cancelled or failed.");return null}
+}
+document.getElementById("connect").onclick=connectWallet;
+async function callRealm(func,args,send=""){
+  if(!wallet)await connectWallet();
+  if(!wallet)return null;
+  toast("Approve "+func+" in Adena…",9000);
+  const res=await window.adena.DoContract({
+    messages:[{type:"/vm.m_call",value:{caller:wallet,send:send,pkg_path:ATLAS,func:func,args:args}}],
+    gasFee:1000000,gasWanted:700000000,memo:"Realm Atlas town"});
+  if(res&&res.status==="success"){toast(func+" confirmed on-chain. Refreshing live feed…");setTimeout(loadFeed,2500);return res}
+  toast(func+" not confirmed: "+((res&&res.message)||"rejected"));return null;
+}
+async function plantFlag(p){const r=await callRealm("PlantFlag",[p.full]);
+  if(r){quest.flag=1;saveQuest();drawFlag(p)}}
+async function heartbeat(p){await callRealm("Heartbeat",[p.full])}
+document.getElementById("flagbtn").onclick=()=>selected&&plantFlag(selected);
+document.getElementById("heartbtn").onclick=()=>selected&&heartbeat(selected);
+document.getElementById("tipbtn").onclick=()=>{if(!selected)return;
+  if(!/^g1[0-9a-z]{38}$/.test(selected.owner)){toast("This realm has no g1 owner to tip.");return}
+  callRealm("Tip",[selected.full],"100000ugnot")};
+document.getElementById("walkto").onclick=()=>{if(selected){avatar.x=selected.bx;avatar.y=selected.by+92;walkMode=true;updateWalkBtn()}};
+
+/* live activity feed + island info straight from chain RPC */
+async function rpcQuery(path,data){
+  const url=RPC+"/abci_query?path="+encodeURIComponent('"'+path+'"')+"&data=0x"+[...new TextEncoder().encode(data)].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const j=await (await fetch(url)).json();
+  const rb=j.result&&j.result.response&&(j.result.response.ResponseBase||j.result.response);const d=rb&&rb.Data;
+  return d?atob(d):"";
+}
+async function loadFeed(){
+  try{
+    const md=await rpcQuery("vm/qrender",ATLAS+":");
+    const sec=md.split("Latest from the sea")[1]||"";
+    const items=[...sec.matchAll(/^- (.+)$/gm)].map(m=>m[1]).slice(0,6);
+    const total=(md.match(/([\d,]+) islands charted/)||[])[1];
+    document.getElementById("feedlist").innerHTML=
+      (items.length?items:["No events yet — plant the first flag"]).map(t=>"<li>⚑ "+t.replace(/</g,"&lt;")+"</li>").join("")+
+      (total?'<li class="when">'+total+' islands charted on-chain · updated '+new Date().toLocaleTimeString()+'</li>':"");
+  }catch(e){document.getElementById("feedlist").innerHTML="<li>Chain feed unreachable — retrying…</li>"}
+}
+loadFeed();setInterval(loadFeed,45000);
+async function chainInfo(p){
+  try{const info=await rpcQuery("vm/qeval",ATLAS+'.IslandInfo("'+p.full+'")');
+    const el=document.getElementById("chaininfo");if(!el||selected!==p)return;
+    const get=k=>(info.match(new RegExp(k+"=([^ )]+)"))||[])[1]||"0";
+    el.textContent="On-chain: activity "+get("activity")+" · flags in score · tips "+get("tips")+"ugnot · biome "+get("biome");
+  }catch(e){const el=document.getElementById("chaininfo");if(el)el.textContent="On-chain activity unavailable right now."}
+}
+
+/* walkable avatar */
+const avatarTex=tex(64,84,(g)=>{
+  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(32,78,18,5,0,0,7);g.fill();
+  g.fillStyle="#31572c";g.fillRect(20,40,24,30);           /* cloak */
+  g.fillStyle="#ffd98a";g.fillRect(20,40,24,6);
+  g.fillStyle="#f2c79b";g.beginPath();g.arc(32,30,13,0,7);g.fill(); /* head */
+  g.fillStyle="#b5493a";g.beginPath();g.moveTo(16,26);g.lineTo(32,4);g.lineTo(48,26);g.fill(); /* hat */
+  g.fillStyle="#2a1e05";g.fillRect(26,30,3,3);g.fillRect(36,30,3,3);
+  g.fillStyle="#6b4a2f";g.fillRect(22,68,8,10);g.fillRect(35,68,8,10); /* boots */
+});
+const spawnD=districts.find(d=>d.named&&d.items.length>=18&&d.items.length<=60)||startDistrict;const spawn=spawnD.items[0];const avatar={x:spawn.bx,y:spawn.by+96,dir:1,moving:false};cam.x=avatar.x;cam.y=avatar.y-60;cam.scale=0.62;
+const avatarSprite=new PIXI.Sprite(avatarTex);avatarSprite.anchor.set(.5,.96);
+avatarSprite.zIndex=1e9;buildLayer.addChild(avatarSprite);
+const avatarTag=makeTag(22);
+let walkMode=true;
+function updateWalkBtn(){document.getElementById("walkbtn").textContent=walkMode?"Walking: WASD":"Walk: WASD"}
+document.getElementById("walkbtn").onclick=()=>{walkMode=!walkMode;updateWalkBtn();
+  toast(walkMode?"Walk with WASD or arrow keys. E enters, F flags.":"Walk mode off — drag to pan.")};
+const keys=new Set();
+document.addEventListener("keydown",e=>{if(e.target!==q)keys.add(e.key.toLowerCase())});
+document.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+function nearestBuilding(){return buildingAt(avatar.x,avatar.y-40)}
+const flagLayer=new PIXI.Container();world.addChild(flagLayer);
+function drawFlag(p){const g=new PIXI.Graphics();
+  g.lineStyle(4,0x5b4632);g.moveTo(p.bx+44,p.by+58);g.lineTo(p.bx+44,p.by-6);
+  g.beginFill(0xffd98a);g.drawPolygon([p.bx+44,p.by-6,p.bx+78,p.by+4,p.bx+44,p.by+16]);g.endFill();
+  flagLayer.addChild(g)}
+function districtAt(x,y){for(const d of districts)if(x>=d.x&&x<=d.x+d.w&&y>=d.y&&y<=d.y+d.h)return d;return null}
+
+/* daily quest, stamped on-chain by flagging the Atlas itself */
+const today=new Date().toISOString().slice(0,10);
+let quest={day:today,districts:[],flag:0,done:0};
+try{const saved=JSON.parse(localStorage.getItem("atlasQuest")||"null");
+  if(saved&&saved.day===today)quest=saved}catch(e){}
+function saveQuest(){localStorage.setItem("atlasQuest",JSON.stringify(quest));renderQuest()}
+function questVisit(d){if(d&&!quest.districts.includes(d.owner)){quest.districts.push(d.owner);saveQuest()}}
+function renderQuest(){
+  const n=Math.min(5,quest.districts.length);
+  document.getElementById("questtext").textContent="Districts "+n+"/5 · Flag "+quest.flag+"/1"+(quest.done?" · stamped ✓":"");
+  document.getElementById("questfill").style.width=((n/5)*70+quest.flag*30)+"%";
+  document.getElementById("questclaim").disabled=!(n>=5&&quest.flag&&!quest.done);
+  document.getElementById("questclaim").textContent=quest.done?"Quest stamped on-chain ✓":"Complete quest on-chain";
+}
+document.getElementById("questclaim").onclick=async()=>{
+  const r=await callRealm("PlantFlag",[ATLAS]);
+  if(r){quest.done=1;saveQuest();toast("Daily quest stamped on-chain. See you tomorrow, traveller.")}};
+renderQuest();
+
+/* avatar movement in ticker */
+app.ticker.add((delta)=>{
+  let dx=0,dy=0;
+  if(walkMode&&document.activeElement!==q){
+    if(keys.has("a")||keys.has("arrowleft"))dx-=1;
+    if(keys.has("d")||keys.has("arrowright"))dx+=1;
+    if(keys.has("w")||keys.has("arrowup"))dy-=1;
+    if(keys.has("s")||keys.has("arrowdown"))dy+=1;
+  }
+  avatar.moving=!!(dx||dy);
+  if(avatar.moving){
+    fly=null;const len=Math.hypot(dx,dy),speed=(keys.has("shift")?760:430)*(delta/60);
+    avatar.x=Math.max(0,Math.min(WORLD_W,avatar.x+dx/len*speed));
+    avatar.y=Math.max(0,Math.min(WORLD_H,avatar.y+dy/len*speed));
+    if(dx)avatar.dir=dx>0?1:-1;
+    cam.x+=(avatar.x-cam.x)*0.08;cam.y+=(avatar.y-cam.y)*0.08;applyCam();
+    questVisit(districtAt(avatar.x,avatar.y));
+  }
+  const bob=avatar.moving?Math.abs(Math.sin(performance.now()/110))*7:0;
+  avatarSprite.position.set(avatar.x,avatar.y-bob);
+  avatarSprite.scale.set(avatar.dir*1.45,1.45);
+  setTag(avatarTag,wallet?"You · "+wallet.slice(0,7)+"…":"You",avatar.x,avatar.y-104,Math.min(1,Math.max(.4,0.55/cam.scale*0.62)),0xffd98a);
 });
 
 /* ---------- deep link + first paint ---------- */

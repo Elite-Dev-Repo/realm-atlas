@@ -176,3 +176,22 @@ docs/SUBMISSION.md    submission draft
 - Clicking a building opens the realm's page on Onyx; some charted
   realms render little or nothing there, which is a property of those
   realms, not of the chart.
+
+
+## Walk the town (16 Dec upgrade)
+
+- **Walkable avatar** — WASD / arrow keys move a traveller through town
+  with camera follow, Shift to hurry, `E` to enter the nearest building,
+  `F` to plant a flag. Drag still pans; search and minimap still travel.
+- **Adena wallet connect** — connect in the browser, switch/add the Onyx
+  testnet (`onyx-1`), then plant flags, send heartbeats and tip 0.1 GNOT
+  to a building's owner straight from its panel. Every action is a
+  `/vm.m_call` on the live `atlasmap3` realm, signed in Adena.
+- **Live activity feed** — the town reads the realm's latest events and
+  per-building activity/tips directly from the Onyx RPC
+  (`vm/qrender`, `vm/qeval IslandInfo`), refreshing every 45 seconds.
+- **Daily quest** — visit 5 districts and plant 1 flag; completion is
+  stamped on-chain with a flag on the Atlas realm itself. Progress is
+  kept per day in the browser.
+- **Building interiors** — each panel shows a room scene by building
+  kind, neighbours in the district, and live on-chain activity.
